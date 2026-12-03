@@ -23,16 +23,17 @@ the ε–N definition directly, including the sum rule and changing finitely man
 ## Working with the Lean files
 
 Follow the [Lean community setup guide](https://leanprover-community.github.io/get_started.html)
-to install Lean and VS Code with the Lean 4 extension. Clone or download this
-repository and open the whole folder in VS Code. In a terminal in that folder, run:
+to install Lean and VS Code with the Lean 4 extension.
+
+Follow the [Git guide](<git guide.md>) to fork and clone the repository,
+configure your remotes, create branches, and submit the pull-request homework.
+
+Open the whole cloned folder in VS Code. In a terminal in that folder, run:
 
 ```sh
 lake exe cache get
 lake build
 ```
-
-Open `Lecture1/Lecture1.lean` and write your definitions and proofs below each
-exercise prompt.
 
 ## Useful links
 
