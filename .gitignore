@@ -1,0 +1,21 @@
+# Lean dependency sources and generated build artifacts
+**/.lake/
+
+# Local checks and editor/OS files
+/tmp/
+.DS_Store
+Thumbs.db
+
+# LaTeX intermediates
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.xdv
+*-excerpt-*.tmp

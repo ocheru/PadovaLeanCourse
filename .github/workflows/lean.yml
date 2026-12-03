@@ -1,0 +1,23 @@
+name: PadovaLeanCourse
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        env:
+          # Use Mathlib's default endpoint with this pinned cache client.
+          MATHLIB_CACHE_GET_URL: ""
+        with:
+          auto-config: "false"
+          build: "true"
+          use-mathlib-cache: "true"

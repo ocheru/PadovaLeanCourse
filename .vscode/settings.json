@@ -1,0 +1,39 @@
+{
+  "latex-workshop.latex.recipe.default": "first",
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "XeLaTeX (two passes)",
+      "tools": ["xelatex", "xelatex"]
+    }
+  ],
+  "latex-workshop.latex.autoClean.run": "onSucceeded",
+  "latex-workshop.latex.clean.method": "glob",
+  "latex-workshop.latex.clean.fileTypes": [
+    "%DOCFILE%.aux",
+    "%DOCFILE%.log",
+    "%DOCFILE%.nav",
+    "%DOCFILE%.out",
+    "%DOCFILE%.snm",
+    "%DOCFILE%.toc",
+    "%DOCFILE%.vrb",
+    "%DOCFILE%.synctex.gz",
+    "%DOCFILE%.fls",
+    "%DOCFILE%.fdb_latexmk",
+    "%DOCFILE%.xdv",
+    "%DOCFILE%-excerpt-*.tmp"
+  ],
+  "latex-workshop.latex.tools": [
+    {
+      "name": "xelatex",
+      "command": "xelatex",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-halt-on-error",
+        "%DOC_EXT%"
+      ],
+      "cwd": "%DIR%"
+    }
+  ]
+}

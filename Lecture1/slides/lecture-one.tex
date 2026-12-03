@@ -1,0 +1,615 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{iftex}
+\RequireXeTeX
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{listings}
+\usepackage{booktabs}
+
+% A quiet, paper-colored layout with a shared palette for the diagrams.
+\definecolor{paper}{HTML}{FBFAF6}
+\definecolor{navy}{HTML}{142E38}
+\definecolor{teal}{HTML}{15675E}
+\definecolor{ink}{HTML}{253D45}
+\definecolor{muted}{HTML}{51666C}
+\definecolor{pale}{HTML}{EAF2ED}
+\definecolor{rulegray}{HTML}{CFD9D3}
+\definecolor{copper}{HTML}{955431}
+\definecolor{coverlight}{HTML}{DCEBE4}
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink,bg=paper}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{frametitle}{fg=navy,bg=paper}
+\setbeamercolor{title}{fg=navy}
+\setbeamercolor{block title}{fg=navy,bg=pale}
+\setbeamercolor{block body}{fg=ink,bg=pale}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{block title}{series=\bfseries}
+\setbeamersize{text margin left=10mm,text margin right=10mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\small\raise1pt\hbox{$\bullet$}}
+\setbeamertemplate{itemize subitem}{\tiny\raise1pt\hbox{$\bullet$}}
+\setbeamertemplate{frametitle}{\par\vspace{3mm}\insertframetitle\par}
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hskip10mm\color{rulegray}\leaders\hrule height .35pt\hfill\hskip10mm}
+  \leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=.86\paperwidth,ht=3ex,dp=1.5ex,leftskip=10mm]{normal text}
+  \color{muted}\scriptsize Mathematics in Lean\hspace{1.5em}\insertsectionhead
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.14\paperwidth,ht=3ex,dp=1.5ex,rightskip=10mm plus1fil]{normal text}
+  \hfill\color{muted}\scriptsize\insertframenumber
+  \end{beamercolorbox}}}
+\setbeameroption{hide notes}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy,
+  pdftitle={Mathematics in Lean - Lecture 1},pdfsubject={Formal verification, proofs as functions, and first guided proofs}}
+
+% A monospace face with the mathematical characters used in Lean source.
+\font\leancode="DejaVu Sans Mono" at 10pt
+\lstdefinestyle{lean}{
+  basicstyle=\small\leancode,keywordstyle=\color{teal}\bfseries,
+  commentstyle=\color{muted},backgroundcolor=\color{pale},
+  frame=none,xleftmargin=2mm,xrightmargin=2mm,
+  aboveskip=3mm,belowskip=3mm,showstringspaces=false,columns=fullflexible,
+  keepspaces=true,breaklines=true,tabsize=2,escapeinside={(*@}{@*)},
+  morekeywords={def,theorem,by,intro,exact,apply,obtain,constructor,have,fun,forall,Prop,Type,import},
+  literate={→}{{$\to$}}1 {∀}{{$\forall$}}1 {∃}{{$\exists$}}1
+    {∧}{{$\land$}}1 {∨}{{$\lor$}}1 {↔}{{$\leftrightarrow$}}1
+    {≤}{{$\le$}}1 {ℝ}{{$\mathbb R$}}1 {ℤ}{{$\mathbb Z$}}1
+    {ℕ}{{$\mathbb N$}}1 {⟨}{{$\langle$}}1 {⟩}{{$\rangle$}}1
+    {₁}{{$_1$}}1 {₂}{{$_2$}}1 {∣}{{$\mid$}}1
+}
+\lstset{style=lean}
+% Extract the lines before handing them to listings. Older listings versions
+% can otherwise print Unicode characters from lines outside firstline/lastline.
+\newread\leaninput
+\newwrite\leanoutput
+\newcount\leanline
+\newcommand{\leanexcerpt}[3]{%
+  \begingroup
+  \edef\leanendlinechar{\the\endlinechar}%
+  \endlinechar=-1
+  \openin\leaninput=#1\relax
+  \immediate\openout\leanoutput=\jobname-excerpt-#2-#3.tmp\relax
+  \leanline=0
+  \loop\unless\ifeof\leaninput
+    \readline\leaninput to\leantext
+    \advance\leanline by 1
+    \ifnum\leanline<#2\relax\else
+      \ifnum\leanline>#3\relax\else
+        \immediate\write\leanoutput{\leantext}%
+      \fi
+    \fi
+  \repeat
+  \closein\leaninput
+  \immediate\closeout\leanoutput
+  \endlinechar=\leanendlinechar\relax
+  \lstinputlisting{\jobname-excerpt-#2-#3.tmp}%
+  \endgroup
+}
+\newcommand{\source}[2]{\vfill{\tiny\color{muted}Source: \href{#1}{#2}\par}}
+\newcommand{\prompt}[1]{\par\vspace{3mm}{\color{teal}\textbf{Discuss.} #1\par}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\divides}{\operatorname{divides}}
+\newcommand{\img}{\operatorname{Image}}
+\newcommand{\pre}{\operatorname{Preimage}}
+\newcommand{\inj}{\operatorname{Injective}}
+\newcommand{\surj}{\operatorname{Surjective}}
+\newcommand{\bounded}{\operatorname{Bounded}}
+\tikzset{box/.style={draw=teal,fill=pale,rounded corners=.8mm,align=center,
+  inner sep=3mm,minimum height=9mm},arr/.style={-{Stealth[length=2mm]},thick,draw=teal},
+  term/.style={circle,fill=paper,draw=teal,minimum size=6.4mm,inner sep=0pt},
+  bucketlabel/.style={font=\small\bfseries,text=navy},
+  reveal/.code args={<#1>}{\alt<#1>{}{\pgfkeysalso{opacity=0,text opacity=0}}}}
+
+% Vector bucket. The local origin is the center of the base.
+\newcommand{\pail}[4][pale]{%
+  \pgfmathsetmacro{\bucketTop}{.5*(#2)}%
+  \pgfmathsetmacro{\bucketBase}{.41*(#2)}%
+  \pgfmathsetmacro{\bucketRim}{.085*(#2)}%
+  \path[fill=#1,draw=#4,line width=.65pt,line join=round]
+    (-\bucketTop,#3)--(-\bucketBase,0)
+    .. controls (-\bucketBase,-\bucketRim) and (\bucketBase,-\bucketRim) ..
+    (\bucketBase,0)--(\bucketTop,#3)--cycle;
+  \draw[fill=#1,draw=#4,line width=.65pt] (0,#3)
+    ellipse [x radius=\bucketTop cm,y radius=\bucketRim cm];%
+}
+
+\title{Mathematics in Lean}
+\author{}
+\date{}
+
+\begin{document}
+
+{\setbeamercolor{background canvas}{bg=navy}
+% 1
+\begin{frame}[plain]
+  \begin{columns}[c,onlytextwidth]
+    \column{.58\textwidth}
+    \color{coverlight}
+    {\small\bfseries LEAN COURSE / LECTURE 1\par}
+    \par\vspace{5mm}
+    {\fontsize{25}{29}\selectfont\bfseries\color{white}Mathematics\\in Lean\par}
+    \column{.40\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \pail[teal]{3.9}{2.6}{coverlight}
+      \begin{scope}[shift={(-.8,.57)},scale=.68]
+        \pail[paper]{1.55}{1.1}{coverlight}
+        \node[text=navy] at (0,.48) {$P$};
+      \end{scope}
+      \begin{scope}[shift={(.8,.57)},scale=.68]
+        \pail[paper]{1.55}{1.1}{coverlight}
+        \node[text=navy] at (0,.48) {$Q$};
+      \end{scope}
+      \draw[-{Stealth[length=2mm]},coverlight,thick] (-.23,1.04)--(.23,1.04);
+    \end{tikzpicture}
+  \end{columns}
+  \note{Audience: mathematicians encountering Lean for the first time.
+  The opening anecdote and motivation take about 20 minutes. Mathematics as software
+  and the buckets take the next 25. Setup and guided work follow the break.}
+\end{frame}}
+
+\section{Why formal verification?}
+
+% 2
+\begin{frame}{Voevodsky and the limits of checking by hand}
+  \begin{description}
+    \item<1->[1989] Kapranov and Voevodsky publish a result about
+      $\infty$-groupoids and homotopy types.
+    \item<2->[1998] Carlos Simpson posts an argument against the result.
+      Kapranov and Voevodsky think the objection misses their case.
+    \item<3->[2013] Voevodsky comes to accept Simpson's objection.
+  \end{description}
+  \par\vspace{3mm}
+  \begin{uncoverenv}<4->
+  In a separate episode, Voevodsky finds a faulty lemma of his own
+  during lectures that Pierre Deligne is checking line by line.
+  \par\vspace{3mm}
+  These experiences helped motivate his work on computer proof checking,
+  using Coq, now called Rocq.
+  \end{uncoverenv}
+  \source{https://www.ias.edu/ideas/2014/voevodsky-origins}{Voevodsky, IAS, 2014}
+  \note{Keep the separate episode separate: a paper written in 1992--93 had a
+  faulty key lemma discovered by Voevodsky during lectures in 1999--2000 with
+  Deligne checking the arguments. A sufficient weaker lemma led to a corrected
+  argument in 2006. Simpson had offered a counterargument without identifying
+  the exact error in the original paper.}
+\end{frame}
+
+% 3
+\begin{frame}{What is formal verification?}
+  \begin{block}{Formal verification}
+    Proving that a precisely specified statement follows from explicit
+    assumptions and rules, using a proof that a computer can check.
+  \end{block}
+  \par\vspace{4mm}
+  In mathematics, we translate definitions, theorem statements, and proofs
+  into a formal language.
+  \par\vspace{4mm}
+  The checker verifies the formal statement we actually wrote.
+  We must still check that it expresses the mathematics we intended.
+  \note{A theorem may contain a wrong hypothesis or a mistranslated definition
+  and still have a valid formal proof. Reviewing the statement remains a
+  mathematical task. Distinguish proof checking from numerical testing.}
+\end{frame}
+
+% 4
+\begin{frame}{Why is this useful?}
+  \begin{columns}[T,onlytextwidth]
+    \column{.30\textwidth}
+    \textbf{Reliability}\\[4mm]
+    We can check a proof directly, without trusting a human check.\\[4mm]
+    The system checks each logical step.
+    \column{.30\textwidth}
+    \textbf{Large-scale projects}\\[4mm]
+    Many people can work on different parts of a proof.\\[4mm]
+    We can build on checked results from any contributor.
+    \column{.30\textwidth}
+    \textbf{Modularization}\\[4mm]
+    When a proof fails to check, we can isolate the problematic step or lemma.\\[4mm]
+    We can focus our effort on that part of the mathematics.
+  \end{columns}
+  \note{These benefits concern proofs of the formal statements and assumptions
+  we wrote. The previous slide explains why reviewing those statements remains
+  part of the mathematical work. Modularization lets us keep the checked parts
+  and focus on the local mathematical argument that still needs work.}
+\end{frame}
+
+\section{Why Lean?}
+
+% 5
+\begin{frame}{Why Lean?}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+    \textbf{Mathlib: one monolithic library}\\[4mm]
+    Algebra, analysis, topology, and number theory share common definitions.\\[4mm]
+    Results from different areas fit together and can reuse one another.
+    \column{.46\textwidth}
+    \textbf{An active mathematical community}\\[4mm]
+    Mathematicians contribute proofs, review code, and help newcomers.\\[4mm]
+    The library develops through a shared, public effort.
+  \end{columns}
+  \note{Monolithic here means one integrated mathematical library with shared
+  definitions, rather than many isolated developments. The active community
+  maintains that common body of mathematics.
+  Source: \url{https://leanprover-community.github.io/}.}
+\end{frame}
+
+% 6
+\begin{frame}{Lean projects}
+  \begin{itemize}
+    \setlength{\itemsep}{2mm}
+    \item \textbf{Johan Commelin, Adam Topaz et al.}\\
+      The Clausen--Scholze theorem on liquid vector spaces.
+    \item \textbf{Ya\"el Dillies, Bhavik Mehta, Terence Tao et al.}\\
+      The polynomial Freiman--Ruzsa theorem in characteristic $2$.
+    \item \textbf{Chris Birkbeck, Sidharth Hariharan, Seewoo Lee, Maryna Viazovska et al.}\\
+      Optimality of the $E_8$ sphere packing in dimension $8$.
+    \item \textbf{Lars Becker, Floris van Doorn et al.}\\
+      Almost-everywhere convergence of Fourier series of $L^2$ functions.
+    \item \textbf{Kevin Buzzard et al.}\\
+      Fermat's Last Theorem (in progress).
+  \end{itemize}
+  \note{Sources:
+    \url{https://leanprover-community.github.io/blog/posts/lte-final/};
+    \url{https://teorth.github.io/pfr/};
+    \url{https://arxiv.org/abs/2604.23468};
+    \url{https://florisvandoorn.com/carleson/paper.pdf};
+    \url{https://imperialcollegelondon.github.io/FLT/}.}
+\end{frame}
+
+\section{Why now?}
+
+% 7
+\begin{frame}{Why now?}
+  AI makes it easier to generate mathematical text and to write formal proofs.
+  \par\vspace{6mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+    \textbf{Information is abundant}\\[4mm]
+    We can produce mathematical claims and plausible arguments at increasing speed.
+    \column{.46\textwidth}
+    \textbf{Verification is scarce}\\[4mm]
+    Which claims are right? Which arguments actually prove them?
+  \end{columns}
+  \par\vspace{6mm}
+  The more mathematics we can generate, the more we need ways to check it.
+  \note{AI supplies both a practical reason for growing interest in formalization
+  and new help with writing formal proofs. The abundance of information and
+  scarcity of verification is the motivation for this lecture, not a numerical
+  comparison. Source for AI-assisted Lean developments:
+  \url{https://lean-lang.org/}.}
+\end{frame}
+
+% 8
+\begin{frame}{Mathematics as software}
+  \relax
+  {\Large\color{navy}How do we turn mathematics into software
+  that Lean can check?\par}
+  \note{Use this question to open the next part of the lecture.
+  Start with the two familiar divisibility theorems and their proofs,
+  then explore how to represent that mathematics in software.}
+\end{frame}
+
+\section{From theorems to functions}
+% 9
+\begin{frame}{Two familiar theorems}
+  Let $n$ be a natural number. Recall that $a\mid n$ means
+  $n=ak$ for some natural number $k$.
+  \par\vspace{5mm}
+  \textbf{Theorem A.} If $6\mid n$, then $3\mid n$.
+  \par\vspace{2mm}
+  Indeed, $n=6k=3(2k)$.
+  \par\vspace{5mm}
+  \begin{uncoverenv}<2->
+  \textbf{Theorem B.} If $3\mid n$, then $9\mid n^2$.
+  \par\vspace{2mm}
+  Indeed, $n=3k$ gives $n^2=9k^2$.
+  \end{uncoverenv}
+  \uncover<2->{\prompt{What follows if $6\mid n$?}}
+  \note{Begin with ordinary mathematical statements and witness arguments.
+  Keep n in the natural numbers throughout this example. The composite result
+  is that six dividing n implies nine dividing n squared. No type syntax yet.}
+\end{frame}
+
+% 10
+\begin{frame}[fragile]{The same theorems as pseudocode}
+  Read each theorem as a function with two inputs.
+  \par\vspace{2mm}
+\begin{lstlisting}[morekeywords={return}]
+sixToThree(n, h6):
+  // h6 is a proof that 6 divides n
+  return a proof that 3 divides n
+
+threeToNineSquare(n, h3):
+  // h3 is a proof that 3 divides n
+  return a proof that 9 divides n * n
+\end{lstlisting}
+  The witness transformations give a way to produce each output proof.
+  \note{This is pseudocode, not Lean syntax. The first input is a number. The
+  second input is evidence for the hypothesis. For the first function, turn a
+  witness k into 2k. For the second, turn a witness k into k squared. The function
+  receives the proof as input. It does not first test whether divisibility holds.}
+\end{frame}
+
+% 11
+\begin{frame}[fragile]{Theorems compose like functions}
+  Fix a natural number $n$ and a proof $h_6$ that $6\mid n$.
+  \par\vspace{4mm}
+  \begin{center}
+    \begin{tikzpicture}
+      \node[box,minimum width=21mm] (a) at (0,0) {$h_6$\\$6\mid n$};
+      \node[box,minimum width=21mm,reveal=<2->] (b) at (5.2,0) {$h_3$\\$3\mid n$};
+      \node[box,minimum width=21mm,reveal=<3->] (c) at (10.4,0) {$h_9$\\$9\mid n^2$};
+      \draw[arr,reveal=<2->] (a)--node[above,font=\scriptsize\ttfamily] {sixToThree n} (b);
+      \draw[arr,reveal=<3->] (b)--node[above,font=\scriptsize\ttfamily] {threeToNineSquare n} (c);
+      \draw[arr,draw=copper,reveal=<4->] (a.south) -- ++(0,-.55) -|
+        node[near start,below,font=\scriptsize\ttfamily,text=copper] {sixToNineSquare n}
+        (c.south);
+    \end{tikzpicture}
+  \end{center}
+  \begin{uncoverenv}<4->
+\begin{lstlisting}
+sixToNineSquare(n, h6):
+  return threeToNineSquare(n, sixToThree(n, h6))
+\end{lstlisting}
+  \end{uncoverenv}
+  \note{Reveal the intermediate proof before the final proof. The first output
+  is exactly the second input. The displayed program is still pseudocode. Ask
+  the audience to identify the two inputs and trace h6 through the composition.}
+\end{frame}
+
+% 12
+\begin{frame}{Numbers and proofs as inputs}
+  To compose these functions, we pass a proof from one to the next.
+  \par\vspace{6mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{.46\textwidth}
+    \textbf{A number}\\[3mm]
+    $n$ is a natural number.
+    \column{.48\textwidth}
+    \textbf{A proof}\\[3mm]
+    $h_3$ proves $3\mid n$.
+  \end{columns}
+  \par\vspace{6mm}
+  Both are objects that a function can take as input:
+  \[
+    \operatorname{threeToNineSquare}(n,h_3).
+  \]
+  \uncover<2->{Lean uses \textbf{types} to describe both kinds of object.}
+  \note{This is the motivation for types, after the audience has seen the
+  composition. Numbers and proofs enter the same language of terms and types.
+  They keep their different types. Also point out that the proposition proved
+  by the second input depends on the value of the first input.}
+\end{frame}
+
+\section{Types as buckets}
+% 13
+\begin{frame}{Types as buckets}
+  Think of a type as a bucket and its terms as the objects in that bucket.
+  \par\vspace{3mm}
+  \begin{center}
+  \begin{tikzpicture}
+    \begin{scope}[shift={(-2.8,0)}]
+      \pail{4.4}{1.35}{teal}
+      \node[bucketlabel,above=4pt] at (0,1.63) {Natural numbers \(\mathbb N\)};
+      \node at (-1.20,.53) {$0$};
+      \node at (-.58,.53) {$1$};
+      \node at (0,.53) {$2$};
+      \node[term] at (.62,.53) {$3$};
+      \node at (1.22,.53) {$\ldots$};
+    \end{scope}
+    \begin{scope}[shift={(2.8,0)}]
+      \pail{4.4}{1.35}{teal}
+      \node[bucketlabel,above=4pt] at (0,1.63) {Integers \(\mathbb Z\)};
+      \node at (-1.45,.53) {$\ldots$};
+      \node at (-.87,.53) {$-1$};
+      \node at (-.30,.53) {$0$};
+      \node at (.22,.53) {$1$};
+      \node at (.75,.53) {$2$};
+      \node[term] at (1.31,.53) {$3$};
+    \end{scope}
+  \end{tikzpicture}
+  \end{center}
+  We write $n:\mathbb N$ to say that $n$ has type $\mathbb N$.
+  In Lean, this is \code{n : Nat}.
+  \note{A bucket is an analogy for a type, not a claim that type theory is
+  literally ordinary set membership. Lean can insert some conversions for us.
+  Different type annotations still matter.}
+\end{frame}
+
+% 14
+\begin{frame}{Propositions as buckets of proofs}
+  A proposition $P$ is a type whose terms are proofs of $P$.
+  \par\vspace{3mm}
+  \begin{center}
+  \begin{tikzpicture}
+    \begin{scope}[shift={(-3.1,0)}]
+      \pail{3.4}{1.35}{teal}
+      \node[bucketlabel,above=4pt] at (0,1.6) {$6\mid n$};
+      \node[term] at (0,.54) {$h_6$};
+    \end{scope}
+    \begin{scope}[shift={(3.1,0)}]
+      \pail{3.4}{1.35}{teal}
+      \node[bucketlabel,above=4pt] at (0,1.6) {$3\mid n$};
+      \node[term] at (0,.54) {$h_3$};
+    \end{scope}
+    \draw[arr] (-1.45,.62)--node[above,font=\scriptsize\ttfamily] {sixToThree n} (1.45,.62);
+    \node[font=\small] at (0,-.67) {$h_3=\operatorname{sixToThree}(n)(h_6)$};
+  \end{tikzpicture}
+  \end{center}
+  \[
+    n:\mathbb N,\qquad h_6:(6\mid n),\qquad h_3:(3\mid n).
+  \]
+  The same colon describes the type of a number or a proof.
+  \note{A proposition is a type in Prop. If we have proved it, it is inhabited.
+  A false proposition has no proof in a consistent system. Absence of a proof
+  that we know how to construct does not itself establish falsity.}
+\end{frame}
+
+% 15
+\begin{frame}{Buckets indexed by natural numbers}
+  Let $P(n)$ be the proposition $3\mid n$. Each $n$ picks a bucket $P(n)$.
+  \par\vspace{3mm}
+  \begin{center}
+  \begin{tikzpicture}
+    \begin{scope}[shift={(-4,0)}]
+      \pail{2.8}{1.05}{teal}
+      \node[bucketlabel,above=4pt] at (0,1.3) {$P(6):\ 3\mid 6$};
+      \node[term] at (0,.43) {$p_6$};
+    \end{scope}
+    \begin{scope}
+      \pail{2.8}{1.05}{teal}
+      \node[bucketlabel,above=4pt] at (0,1.3) {$P(7):\ 3\mid 7$};
+      \node[text=muted,font=\scriptsize] at (0,.43) {empty};
+    \end{scope}
+    \begin{scope}[shift={(4,0)}]
+      \pail{2.8}{1.05}{teal}
+      \node[bucketlabel,above=4pt] at (0,1.3) {$P(9):\ 3\mid 9$};
+      \node[term] at (0,.43) {$p_9$};
+    \end{scope}
+    \begin{scope}[shift={(0,-1.7)}]
+      \begin{scope}[yscale=.5]
+        \pail{11.2}{1.4}{teal}
+      \end{scope}
+      \node[bucketlabel] at (-5.85,.25) {$\mathbb N$};
+      \node at (-4.8,.22) {$\ldots$};
+      \node[term] (six) at (-4,.24) {$6$};
+      \node[term] (seven) at (0,.24) {$7$};
+      \node[term] (nine) at (4,.24) {$9$};
+      \node at (4.8,.22) {$\ldots$};
+    \end{scope}
+    \draw[arr,draw=copper] (six.north)--(-4,-.23);
+    \draw[arr,draw=copper] (seven.north)--(0,-.23);
+    \draw[arr,draw=copper] (nine.north)--(4,-.23);
+  \end{tikzpicture}
+  \end{center}
+  \[
+    P:\mathbb N\longrightarrow\mathrm{Prop}.
+  \]
+  The value of $n$ determines the type of the proof input.
+  \note{Trace each arrow from an element of the natural-number bucket to its
+  corresponding proof bucket. Three divides six and nine, but does not divide
+  seven, so that middle bucket is empty. A family assigns a type to each index.
+  This is the dependence in threeToNineSquare: the proof input has type P(n).}
+\end{frame}
+
+% 16
+\begin{frame}{Buckets of buckets}
+  \begin{center}
+    \begin{tikzpicture}
+      \pail[coverlight]{10.4}{2.75}{teal}
+      \node[bucketlabel] at (0,2.77) {\(\mathrm{Type}\ 0\)};
+      \begin{scope}[shift={(-2.9,.45)}]
+        \pail[paper]{2.05}{1.22}{teal}
+        \node[bucketlabel] at (0,.69) {$\mathbb N$};
+        \node[font=\scriptsize] at (0,.30) {$0,1,\ldots$};
+      \end{scope}
+      \begin{scope}[shift={(-.57,.45)}]
+        \pail[paper]{2.05}{1.22}{teal}
+        \node[bucketlabel] at (0,.69) {$\mathbb Z$};
+        \node[font=\scriptsize] at (0,.30) {$\ldots,-1,0,\ldots$};
+      \end{scope}
+      \begin{scope}[shift={(2.23,.42)},reveal=<2->]
+        \pail[paper]{2.85}{1.57}{teal}
+        \node[bucketlabel] at (0,1.57) {$\mathrm{Prop}$};
+        \begin{scope}[shift={(0,.32)}]
+          \pail[pale]{1.6}{.65}{copper}
+          \node[font=\scriptsize] at (0,.27) {$3\mid n$};
+        \end{scope}
+      \end{scope}
+    \end{tikzpicture}
+  \end{center}
+  \begin{uncoverenv}<3->
+    \[
+      \mathrm{Prop}:\mathrm{Type}\ 0,\qquad
+      \mathrm{Type}\ 0:\mathrm{Type}\ 1,\qquad
+      \mathrm{Type}\ 1:\mathrm{Type}\ 2.
+    \]
+  \end{uncoverenv}
+  $\mathrm{Prop}$ contains propositions.
+  $\mathbb N$ and $\mathrm{Prop}$ have type $\mathrm{Type}\ 0$.
+  \note{Type abbreviates Type 0. Keep universe mechanics brief. Do not claim
+  Type 0 has type Type 0, or that the hierarchy is literally nested sets.
+  Lean's universes are not the same construction as Grothendieck universes.}
+\end{frame}
+
+% 17
+\begin{frame}{The creed}
+  \relax
+  {\large\color{navy}Definitions and theorems become typed functions.}
+  \par\vspace{4mm}
+  They take typed objects as inputs and return typed objects.
+  \par\vspace{5mm}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[box,minimum width=30mm] (in) at (0,0) {$x:A$};
+    \node[box,minimum width=30mm] (out) at (7.5,0) {$f(x):B(x)$};
+    \draw[arr] (in)--node[above] {$f$} (out);
+  \end{tikzpicture}
+  \end{center}
+  \par\vspace{4mm}
+  A definition can take numbers and return a proposition.
+  \par\vspace{3mm}
+  A theorem can take a number and a proof and return a proof.
+  \note{This is the guiding way we will package the mathematics in Lean.
+  Definitions can also name constants, which are typed objects without further
+  arguments. B(x) recalls that the output type can depend on an input, as in the
+  indexed buckets. A proposition-valued function returns a statement. A theorem
+  function returns a term proving its conclusion.}
+\end{frame}
+
+% 18
+\begin{frame}[fragile]{Our theorem interfaces in Lean}
+  Divisibility takes two numbers and returns a proposition.
+  \leanexcerpt{composition.lean}{9}{10}
+  The two theorems have these types:
+  \[
+    \begin{aligned}
+      \operatorname{sixToThree}:\;&(n:\mathbb N)\to
+        \divides(6,n)\to\divides(3,n),\\[2mm]
+      \operatorname{threeToNineSquare}:\;&(n:\mathbb N)\to
+        \divides(3,n)\to\divides(9,n^2).
+    \end{aligned}
+  \]
+  First supply $n$. The next input is a proof in the bucket selected by $n$.
+  \note{Now introduce actual Lean code. Nat names the natural-number type, and
+  Prop is the type of propositions. The displayed function types are mathematical
+  notation for the checked declarations in composition.lean. That file includes
+  the witness proofs of both theorems. Reserve proof tactics for the live session.}
+\end{frame}
+
+% 19
+\begin{frame}[fragile,t]{The same composition in Lean}
+  Here is the composition we wrote in pseudocode, now checked by Lean.
+  \par\vspace{1mm}
+  \leanexcerpt{composition.lean}{26}{28}
+  \par\vspace{1mm}
+  The inner call returns the proof needed by the outer call:
+  \[
+    \underbrace{\operatorname{sixToThree}\ n\ h}_{\text{a proof of }3\mid n}.
+  \]
+  \uncover<2->{Lean checks that the intermediate proof has exactly the required type.}
+  \note{This listing is read directly from the checked Lean source so the slide
+  and program agree. Read n : Nat and h : Divides 6 n as the two inputs. The type
+  after the final colon is the result. The body applies threeToNineSquare to n
+  and the proof returned by sixToThree n h. No tactics enter this composition.}
+\end{frame}
+
+% 20
+\begin{frame}{Break}
+  \relax
+  {\Large\color{navy}What does our composite theorem take and return?\par}
+  \par\vspace{6mm}
+  The inputs are a natural number $n$ and a proof that $6\mid n$.
+  \par\vspace{3mm}
+  The output is a proof that $9\mid n^2$.
+  \note{This is the end of the 45-minute talk. Allow about 20 minutes for the
+  opening anecdote and motivation and 25 for divisibility and type theory. Setup and guided
+  work start after the break. Exercises 4--7 use the definition of a sequence limit.}
+\end{frame}
+
+\end{document}
