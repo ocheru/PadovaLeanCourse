@@ -31,16 +31,18 @@ sends your work to the branch of the same name in your fork.
 
 ## Create a branch
 
-Keep `main` for course updates and make your changes on a separate branch:
+Keep `main` for course updates. Create an `exercises` branch once and reuse it
+for your work throughout the course:
 
 ```sh
 git switch main
 git pull
-git switch -c my-branch
+git switch -c exercises
 ```
 
-`git switch -c` creates a branch and switches to it. Replace `my-branch` with
-the name you want. To return to an existing branch, use `git switch my-branch`.
+`git switch -c exercises` creates the branch and switches to it.
+To return to it later, use `git switch exercises`.
+More generally, `git switch -c my-branch` creates a branch with the name you choose.
 
 For a branch you created before configuring inheritance, set its tracking explicitly:
 
@@ -48,49 +50,40 @@ For a branch you created before configuring inheritance, set its tracking explic
 git branch --set-upstream-to=upstream/main my-branch
 ```
 
-## Homework: your first pull request
+Replace `my-branch` with that branch's name.
 
-Start from the updated `main` branch and create a branch named `homework`:
+## Save your exercise work
 
-```sh
-git switch main
-git pull
-git switch -c homework
-```
-
-Inside `partecipants/`, create a file named `NameSurname.md`, replacing
-`NameSurname` with your own name and surname, for example `AdaLovelace.md`.
-Write your name in the file, then save, commit, and push it:
+On `exercises`, save your files, then commit and push your progress:
 
 ```sh
-git add partecipants/NameSurname.md
-git commit -m "Add my participant file"
+git add .
+git commit -m "Save exercise progress"
 git push
 ```
 
-Use your actual filename in the `git add` command.
-
-- `git add` selects changes for the next commit.
-- `git commit` records those changes locally.
-- `git push` uploads your commits to your fork.
-
-A pull request proposes that your changes be reviewed and merged into the course
-repository. On GitHub, open a **pull request** with:
-
-- **Base:** `ster-oc/PadovaLeanCourse`, branch `main`.
-- **Head:** `YOUR-USERNAME/PadovaLeanCourse`, branch `homework`.
-
-If the pull request is already open, further commits and `git push` update it.
+`git add .` selects the changed files, `git commit` records them locally, and
+`git push` uploads the commits to `exercises` in your fork.
+Keep your exercise solutions in your fork; do not open a pull request for them.
 
 ## Get new course material
 
-Commit your current work, then pull course updates directly into your current branch:
+For each lecture, return to the same `exercises` branch.
+If you have uncommitted changes, save and commit them using the commands above
+before pulling updates:
 
 ```sh
+git switch exercises
 git pull
 lake exe cache get
 lake build
 ```
 
-This also works on `homework`, because it inherits `upstream/main` when created
-from `main` with the setup above.
+With this setup, `git pull` merges changes from the course's `upstream/main`
+into `exercises`, where you continue working on your solutions.
+
+## Pull-request homework
+
+Follow the [homework instructions](<Lecture2/git homework.md>) to create
+`partecipants/NameSurname.md` on a separate `homework` branch starting from `main`.
+Open a pull request from that branch when the file is ready.

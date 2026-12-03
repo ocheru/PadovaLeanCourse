@@ -1,0 +1,179 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{iftex}
+\RequireXeTeX
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+
+\definecolor{paper}{HTML}{F8FAFF}
+\definecolor{navy}{HTML}{182B50}
+\definecolor{ink}{HTML}{263956}
+\definecolor{muted}{HTML}{5D6A83}
+\definecolor{rulegray}{HTML}{D6DFF0}
+\definecolor{courseblue}{HTML}{2563EB}
+\definecolor{studentpurple}{HTML}{7C3AED}
+\definecolor{updateteal}{HTML}{00857B}
+\definecolor{setupgold}{HTML}{A96B00}
+\definecolor{prorange}{HTML}{D95726}
+
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink,bg=paper}
+\setbeamercolor{structure}{fg=courseblue}
+\setbeamercolor{frametitle}{fg=navy,bg=paper}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{\par\vspace{3mm}\insertframetitle\par}
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hskip9mm\color{rulegray}\leaders\hrule height .35pt\hfill\hskip9mm}
+  \vspace{1.5mm}
+  \hspace{9mm}{\color{muted}\scriptsize Mathematics in Lean\hspace{1.5em}Lecture 2}
+  \vspace{2mm}
+}
+\setbeameroption{hide notes}
+\hypersetup{colorlinks=true,urlcolor=courseblue,
+  pdftitle={Mathematics in Lean - Lecture 2: Git workflow},
+  pdfauthor={Stefano Rocca},
+  pdfsubject={Course updates, forks, branches, and pull requests}}
+
+\tikzset{
+  flow/.style={-{Stealth[length=2.4mm]},line width=1.3pt},
+  setup/.style={flow,dashed,draw=setupgold},
+  label/.style={fill=paper,inner sep=.8mm,align=center,font=\small},
+  cloudtitle/.style={font=\bfseries\fontsize{11.5}{13}\selectfont,text=navy},
+  screenlabel/.style={font=\bfseries\fontsize{11.5}{13}\selectfont,text=navy}
+}
+
+% A small branch symbol, drawn as vectors rather than a font character.
+\newcommand{\branchsymbol}[1]{%
+  \draw[draw=#1,line width=1.1pt,line cap=round]
+    (0,-.16)--(0,.28)
+    (0,-.02).. controls (.29,-.02) and (.31,.10) .. (.31,.29);
+  \foreach \x/\y in {0/-.16,0/.28,.31/.29}
+    \draw[draw=#1,fill=paper,line width=1pt] (\x,\y) circle (.055);
+}
+
+% Arguments: name, x, y, colour, title, repository, remote/branch.
+\newcommand{\gitcloud}[7]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \path[fill=#4!11!white,draw=#4,line width=1.15pt,line join=round]
+      (-2.5,-.5)
+      .. controls (-2.85,-.35) and (-2.85,.35) .. (-2.35,.4)
+      .. controls (-2.5,1.05) and (-1.45,1.25) .. (-1.1,.75)
+      .. controls (-.45,1.5) and (.8,1.35) .. (1.05,.75)
+      .. controls (1.9,1.08) and (2.6,.6) .. (2.45,.1)
+      .. controls (2.9,-.05) and (2.75,-.75) .. (2.2,-.75)
+      -- (-2.15,-.75)
+      .. controls (-2.3,-.75) and (-2.5,-.65) .. cycle;
+    \begin{scope}[shift={(-1.93,.36)}]
+      \branchsymbol{#4}
+    \end{scope}
+    \node[cloudtitle] at (.22,.42) {#5};
+    \node[font=\fontsize{8.5}{10}\selectfont\ttfamily,text=ink]
+      at (0,-.08) {#6};
+    \node[fill=#4,text=white,rounded corners=1.4mm,
+      inner xsep=2mm,inner ysep=.8mm,
+      font=\fontsize{9}{11}\selectfont\ttfamily\bfseries]
+      at (0,-.51) {#7};
+    \coordinate (#1-south) at (0,-.75);
+    \coordinate (#1-fork-east) at (2.53,.14);
+    \coordinate (#1-fork-west) at (-2.70,.14);
+    \coordinate (#1-pr-east) at (2.65,-.39);
+    \coordinate (#1-pr-west) at (-2.61,-.39);
+  \end{scope}
+}
+
+% Arguments: name, x, y, colour, screen title, branch.
+\newcommand{\laptop}[6]{%
+  \begin{scope}[shift={(#2,#3)}]
+    % Screen, coloured title bar, and the laptop's keyboard base.
+    \path[fill=navy,draw=navy,rounded corners=1.6mm,line width=.9pt]
+      (-2.2,0) rectangle (2.2,1.65);
+    \path[fill=#4!7!white,rounded corners=.8mm]
+      (-2.08,.12) rectangle (2.08,1.53);
+    \path[fill=#4] (-2.08,1.16) rectangle (2.08,1.53);
+    \fill[white,opacity=.85] (-1.89,1.35) circle (.035);
+    \fill[white,opacity=.65] (-1.74,1.35) circle (.035);
+    \fill[white,opacity=.45] (-1.59,1.35) circle (.035);
+    \node[text=white,font=\fontsize{9}{10}\selectfont\ttfamily]
+      at (.1,1.35) {#6};
+    \node[screenlabel] at (0,.87) {#5};
+    \node[text=muted,font=\fontsize{9}{11}\selectfont]
+      at (0,.48) {edit + add + commit};
+    % Three connected commits make the local history visible on the screen.
+    \draw[draw=#4!65,line width=.8pt] (-.52,.23)--(.52,.23);
+    \foreach \x in {-.52,0,.52}
+      \fill[fill=#4] (\x,.23) circle (.045);
+    \path[draw=#4,fill=#4!20!white,line width=.8pt,line join=round]
+      (-2.2,0)--(-2.58,-.23)--(2.58,-.23)--(2.2,0)--cycle;
+    \path[fill=#4!45!white]
+      (-.43,-.02)--(-.54,-.11)--(.54,-.11)--(.43,-.02)--cycle;
+    \coordinate (#1-north) at (0,1.65);
+    \coordinate (#1-north-west) at (-2.2,1.65);
+  \end{scope}
+}
+
+\begin{document}
+\begin{frame}[t]{Our Git and GitHub workflow}
+  \vspace{1mm}
+  \centering
+  \begin{tikzpicture}
+    \path[use as bounding box] (-6.9,-.3) rectangle (6.9,5.45);
+
+    % The remote names are those configured on your computer.
+    \gitcloud{course}{-4}{4.15}{courseblue}
+      {Stefano's GitHub}{ster-oc/PadovaLeanCourse}{upstream/main}
+    \gitcloud{fork}{4}{4.15}{studentpurple}
+      {Your GitHub fork}{YOUR-USERNAME/PadovaLeanCourse}{origin/branch}
+    \laptop{mine}{-4}{.1}{courseblue}{Stefano's computer}{main}
+    \laptop{yours}{4}{.1}{studentpurple}{Your computer}{branch}
+
+    % Initial setup: copy the repository on GitHub, then clone that fork.
+    \draw[setup] (course-fork-east)
+      -- node[label,above,text=setupgold] {Fork\\[-1mm]{\scriptsize once, on GitHub}}
+      (fork-fork-west);
+    \draw[setup] ($(fork-south)+(.95,0)$)
+      -- node[label,right,text=setupgold] {\texttt{git clone}\\[-1mm]{\scriptsize once}}
+      ($(yours-north)+(.95,0)$);
+
+    % Publishing commits on the two computers.
+    \draw[flow,draw=courseblue] (mine-north)
+      -- node[label,left,text=courseblue] {\texttt{git push}} (course-south);
+    \draw[flow,draw=studentpurple] ($(yours-north)+(-.95,0)$)
+      -- node[label,left,text=studentpurple] {\texttt{git push}}
+      ($(fork-south)+(-.95,0)$);
+
+    % Course updates go directly from upstream/main to the current local branch.
+    \draw[flow,draw=updateteal] ($(course-south)+(1.45,0)$)
+      -- node[label,pos=.52,text=updateteal] {\texttt{git pull}\\[-1mm]{\scriptsize course updates}}
+      (yours-north-west);
+
+    % A pull request proposes a merge; it is not a push to the course repository.
+    \draw[flow,draw=prorange] (fork-pr-west)
+      -- node[label,below,text=prorange] {Pull request\\[-1mm]{\scriptsize review and merge}}
+      (course-pr-east);
+  \end{tikzpicture}
+
+  \vspace{1mm}
+  {\small With the \href{../../git\%20guide.md}{Git guide}'s setup:
+    {\color{updateteal}\texttt{git pull}} gets {\color{courseblue}\texttt{upstream/main}},\\[1mm]
+    {\color{studentpurple}\texttt{git push}} sends the local branch to the same branch in
+    {\color{studentpurple}\texttt{origin}}.\par}
+
+  \note{
+    Start with the two computers and the two separate GitHub repositories.
+    The dashed arrows happen during setup. You fork the course repository
+    on GitHub, then clone your own fork to your computer.
+    On your computer, upstream names the course repository and origin
+    names your own fork. The branch.autoSetupMerge=inherit setting in the guide
+    makes a branch created from main inherit tracking of upstream/main.
+    remote.pushDefault=origin and push.default=current send that branch's commits
+    to the branch of the same name in your fork.
+    Editing, git add, and git commit happen locally. A push uploads commits.
+    You open a pull request from your fork's branch to the course
+    main branch. Stefano reviews it and decides whether to merge it.
+    Sources: the course Git guide;
+    \url{https://git-scm.com/docs/git-config};
+    \url{https://docs.github.com/en/pull-requests/reference/forks}.
+  }
+\end{frame}
+\end{document}
