@@ -6,38 +6,7 @@ public section
 set_option linter.unusedTactic false
 
 /-!
-# 1. `intro`, `exact`, and functions
--/
-
-/-
-P is a proposition, and h is a proof of P.
-The goal is displayed after ⊢ in the Infoview.
-`exact h` gives Lean a proof of the goal.
--/
-example {P : Prop} (h : P) : P := by
-  exact h
-
-
-/-
-A proof of P → Q takes a proof of P and returns a proof of Q.
-We give h to hpq by writing `hpq h`.
--/
-example {P Q : Prop} (h : P) (hpq : P → Q) : Q := by
-  exact hpq h
-
-
-/-
-To prove an implication, assume its premise.
-`intro h` introduces a hypothesis h : P; the remaining goal is R.
--/
-example {P Q R : Prop} (hpq : P → Q) (hqr : Q → R) : P → R := by
-  intro h
-  exact hqr (hpq h)
-
-
-
-/-!
-## Writing functions
+# 0. Functions
 -/
 
 /-
@@ -96,10 +65,71 @@ So `add 3 4` means `(add 3) 4`.
 
 `add (3, 4)` would supply a single pair; it does not fit the type of add.
 Parentheses group an expression. A comma makes a pair.
+-/
 
-The same application syntax explains `hpq h` and `hqr (hpq h)` above.
+
+
+/-
+F1. A function of one number. Do not use `fun`.
+
+Define `squarePlusOne`, which takes n and returns the square of n, plus 1.
+Evaluate it at 0 and at 3.
+Then compare its value at 3 + 1 with its value at 3, plus 1.
+-/
+
+-- Write the definition and evaluations here (F1).
+
+
+/-
+F2. Two inputs and a partial application. Use `fun`.
+
+Define `weightedSum`: given a and b, return a² + 2b.
+Give the function's type first, then use `fun` for its two inputs.
+Evaluate it with a = 2, b = 3, and with a = 3, b = 2.
+Fix its first input to 2 and call the resulting function `atTwo`.
+Evaluate `atTwo` at 4.
+-/
+
+-- Write the definitions and evaluations here (F2).
+
+
+/-!
+# 1. `intro` and `exact`
+-/
+
+/-
+P is a proposition, and h is a proof of P.
+The goal is displayed after ⊢ in the Infoview.
+`exact h` gives Lean a proof of the goal.
+-/
+example {P : Prop} (h : P) : P := by
+  exact h
+
+
+/-
+A proof of P → Q takes a proof of P and returns a proof of Q.
+We give h to hpq by writing `hpq h`.
+-/
+example {P Q : Prop} (h : P) (hpq : P → Q) : Q := by
+  exact hpq h
+
+/-
 In `{P Q : Prop}`, the braces make P and Q implicit parameters:
 Lean can infer them from the types of the proofs we supply.
+-/
+
+
+/-
+To prove an implication, assume its premise.
+`intro h` introduces a hypothesis h : P; the remaining goal is R.
+-/
+example {P Q R : Prop} (hpq : P → Q) (hqr : Q → R) : P → R := by
+  intro h
+  exact hqr (hpq h)
+
+/-
+The same function application syntax works for numbers and proofs.
+In `hqr (hpq h)`, the inner call produces the proof passed to the outer call.
 -/
 
 
@@ -146,14 +176,7 @@ example (F : ℝ → ℝ → ℝ)
 /- Exercise 4. Apply a function preserving nonnegativity twice. -/
 example (f : ℝ → ℝ) (hf : ∀ t : ℝ, 0 ≤ t → 0 ≤ f t) :
     ∀ x : ℝ, 0 ≤ x → 0 ≤ f (f x) := by
-  intro x hx
-  exact hf (f x) (hf x hx)
-
-
-
-  -- hf : (t : ℝ) → (0 ≤ t) → (0 ≤ f t)
-  --        (f x) ↦  proof 0 ≤ f x ↦ proof 0 ≤ f (f x)
-  --          x   ↦  proof 0 ≤ x   ↦ proof 0 ≤ f x
+  sorry
 
 /-
 Exercise 5. Write the statement and the proof.
@@ -166,8 +189,6 @@ Write both function properties and the conclusion using ∀ and →.
 -/
 
 -- Write your theorem here (exercise 5).
-
-
 
 
 
@@ -277,10 +298,10 @@ Name the result `increasing_after_decreasing` and spell out the properties with 
 -/
 
 /-
-Here hpq : P = Q is an equality between propositions, rather than an implication.
+Here hpq : P ↔ Q is a logical equivalence between propositions.
 `rw [hpq]` replaces P with Q in the goal.
 -/
-example {P Q : Prop} (h : Q) (hpq : P = Q) : P := by
+example {P Q : Prop} (h : Q) (hpq : P ↔ Q) : P := by
   rw [hpq]
   exact h
 
@@ -288,7 +309,7 @@ example {P Q : Prop} (h : Q) (hpq : P = Q) : P := by
 /-
 `rw [hpq] at h` rewrites inside the hypothesis h.
 -/
-example {P Q : Prop} (h : P) (hpq : P = Q) : Q := by
+example {P Q : Prop} (h : P) (hpq : P ↔ Q) : Q := by
   rw [hpq] at h
   exact h
 
@@ -311,8 +332,26 @@ example (x y : ℝ) (hxy : x = y) (hx : 0 ≤ x) : 0 ≤ y := by
 
 /-
 `rw [h₁, h₂]` performs two rewrites in order.
-For hu : ∀ t : ℝ, u t = f t, use `rw [hu x]` to rewrite at the input x.
+The first rewrite below changes the goal to b + 2 = c.
+The second rewrite closes it.
+To see the intermediate goal, write `rw [h₁]` and `rw [h₂]` on separate lines.
 -/
+example (a b c : ℝ) (h₁ : a + 1 = b) (h₂ : b + 2 = c) :
+    (a + 1) + 2 = c := by
+  rw [h₁, h₂]
+
+
+/-
+A universally quantified identity supplies an equality for each input.
+Here `hu (g x)` is a proof of u (g x) = f (g x).
+We give that equality to `rw`, then use `hfg x` for the next rewrite.
+Both rewrites happen inside the larger expression with + 1.
+-/
+example (f g u : ℝ → ℝ) (x : ℝ)
+    (hu : ∀ t : ℝ, u t = f t)
+    (hfg : ∀ t : ℝ, f (g t) = g (f t)) :
+    u (g x) + 1 = g (f x) + 1 := by
+  rw [hu (g x), hfg x]
 
 
 /-!
@@ -405,3 +444,136 @@ example (f g u : ℝ → ℝ)
     (hu : ∀ x : ℝ, u x = g (f (g x))) :
     ∀ x y : ℝ, x ≤ y → u x ≤ u y := by
   sorry
+
+
+/- Bonus 6. Recover order through a function that reflects inequalities. -/
+example (f g : ℝ → ℝ)
+    (hreflect : ∀ a b : ℝ, f a ≤ f b → a ≤ b)
+    (hfg : ∀ x : ℝ, f (g x) = x) :
+    ∀ x y : ℝ, x ≤ y → g x ≤ g y := by
+  sorry
+
+
+/- Bonus 7. Recover a uniform bound after reparametrizing and translating. -/
+example (f g p : ℝ → ℝ) (M B : ℝ)
+    (hf : ∀ t : ℝ, f t ≤ M)
+    (hg : ∀ x : ℝ, g x + 3 = f (p x))
+    (hM : M = B + 3)
+    (hcancel : ∀ a b : ℝ, a + 3 ≤ b + 3 → a ≤ b) :
+    ∀ x : ℝ, g x ≤ B := by
+  sorry
+
+
+/-
+Bonus 8. Bound the distance between two functions by going through a third.
+Here |t| denotes the absolute value of t. Choose the middle point in the triangle inequality.
+-/
+example (f g k : ℝ → ℝ) (A B : ℝ)
+    (hfg : ∀ x : ℝ, |f x - g x| ≤ A)
+    (hgk : ∀ x : ℝ, |g x - k x| ≤ B)
+    (htriangle : ∀ a b c : ℝ, |a - c| ≤ |a - b| + |b - c|)
+    (hadd : ∀ a b c d : ℝ, a ≤ b → c ≤ d → a + c ≤ b + d)
+    (htrans : ∀ a b c : ℝ, a ≤ b → b ≤ c → a ≤ c) :
+    ∀ x : ℝ, |f x - k x| ≤ A + B := by
+  sorry
+
+
+/-
+Bonus 9. Two commuting idempotent functions have an idempotent composition.
+A function p is idempotent when p(p(x)) = p(x).
+-/
+example (p q u : ℝ → ℝ)
+    (hp : ∀ x : ℝ, p (p x) = p x)
+    (hq : ∀ x : ℝ, q (q x) = q x)
+    (hcomm : ∀ x : ℝ, p (q x) = q (p x))
+    (hu : ∀ x : ℝ, u x = p (q x)) :
+    ∀ x : ℝ, u (u x) = u x := by
+  sorry
+
+
+/-
+Bonus 10. Transfer injectivity through a change of variables.
+The identity p(f(x)) = g(p(x)) tells you how to move between the two descriptions.
+-/
+example (f g p : ℝ → ℝ)
+    (hp : ∀ a b : ℝ, p a = p b → a = b)
+    (hg : ∀ a b : ℝ, g a = g b → a = b)
+    (hintertwine : ∀ x : ℝ, p (f x) = g (p x)) :
+    ∀ a b : ℝ, f a = f b → a = b := by
+  sorry
+
+
+/-
+Bonus 11. If h commutes with f, it also commutes with the inverse of f.
+You may need to insert an inverse identity by rewriting backwards.
+-/
+example (f g h : ℝ → ℝ)
+    (hleft : ∀ x : ℝ, g (f x) = x)
+    (hright : ∀ x : ℝ, f (g x) = x)
+    (hcomm : ∀ x : ℝ, f (h x) = h (f x)) :
+    ∀ x : ℝ, g (h x) = h (g x) := by
+  sorry
+
+
+/-
+Bonus 12. Bound a longer composition when g(x) ≤ x.
+Use the commutation identity to put both sides under the increasing function f.
+-/
+example (f g u : ℝ → ℝ)
+    (hf : ∀ a b : ℝ, a ≤ b → f a ≤ f b)
+    (hg : ∀ x : ℝ, g x ≤ x)
+    (hcomm : ∀ x : ℝ, f (g x) = g (f x))
+    (hu : ∀ x : ℝ, u x = g (f (g x))) :
+    ∀ x : ℝ, u x ≤ g (f x) := by
+  sorry
+
+
+/-
+Bonus 13. Write the statement and the proof: an involution in new coordinates.
+
+Let p, q, r, u : ℝ → ℝ. Suppose, for every x,
+  p(q(x)) = x,    q(p(x)) = x,
+  r(r(x)) = x,    u(x) = q(r(p(x))).
+Prove that u(u(x)) = x for every x.
+
+Name the result `involution_in_new_coordinates`.
+Write each function identity as a universally quantified hypothesis.
+-/
+
+-- Write your theorem here (bonus 13).
+
+
+/-
+Bonus 14. Write the statement and the proof: transfer a period.
+
+Let f, g, u : ℝ → ℝ and T : ℝ. Suppose, for every x,
+  f(x + T) = f(x),    g(x + T) = g(x) + T,
+  u(x) = f(g(x)).
+Prove that u(x + T) = u(x) for every x.
+
+Name the result `period_of_composition`.
+State all three identities as hypotheses; no arithmetic lemmas are needed.
+-/
+
+-- Write your theorem here (bonus 14).
+
+
+/-
+Bonus 15. Write the statement and the proof: compose two distance estimates.
+Use all five tactics.
+
+Let f, g, u : ℝ → ℝ and L, M : ℝ, with 0 ≤ L. Suppose that
+  |f(a) - f(b)| ≤ L * |a - b|,
+  |g(a) - g(b)| ≤ M * |a - b|
+for all a, b, and that u(x) = f(g(x)) for every x.
+Prove that |u(x) - u(y)| ≤ L * (M * |x - y|) for all x, y.
+
+Include these two order rules as hypotheses:
+  htrans : ∀ a b c : ℝ, a ≤ b → b ≤ c → a ≤ c
+  hmul : ∀ c a b : ℝ, 0 ≤ c → a ≤ b → c * a ≤ c * b
+
+Name the result `difference_bound_of_composition`.
+Keep the parentheses L * (M * |x - y|) in the conclusion.
+-/
+
+-- Write your theorem here (bonus 15).
