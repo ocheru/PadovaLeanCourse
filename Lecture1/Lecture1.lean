@@ -3,8 +3,9 @@ module
 import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Order.Group.Abs
 import Mathlib.Data.Set.Image
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring.RingNF
 
 open Function
 

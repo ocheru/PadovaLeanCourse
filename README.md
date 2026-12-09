@@ -35,6 +35,9 @@ lake exe cache get
 lake build
 ```
 
+The first setup downloads the precompiled dependencies used by the lecture
+files. Later runs check and reuse the local build.
+
 ## Useful links
 
 - [Lean installation instructions](https://lean-lang.org/install/)

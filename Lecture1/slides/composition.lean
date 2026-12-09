@@ -1,6 +1,6 @@
 module
 
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Ring.RingNF
 
 public section
 
