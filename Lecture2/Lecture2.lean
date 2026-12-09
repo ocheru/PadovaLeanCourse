@@ -34,10 +34,11 @@ For a compound input, parentheses matter:
 * `twice (3 + 1)` doubles 3 + 1.
 * `twice 3 + 1` means `(twice 3) + 1`.
 -/
-#eval twice (3)
+#eval twice' (3)
 #eval twice (3 + 1)
 #eval twice 3 + 1   --(twice 3) + 1
 
+#eval twice' 3 + 1
 
 /-
 For nested applications, write `twice (twice 3)`.
@@ -45,6 +46,7 @@ The inner call produces the number passed to the outer call.
 `twice twice 3` would try to give a function to twice, which expects a number.
 -/
 #eval twice (twice 3)
+#check twice (twice 3)
 
 
 /-
@@ -52,7 +54,9 @@ A function can take several inputs. `(m n : ℕ)` abbreviates `(m : ℕ) (n : �
 The type ℕ → ℕ → ℕ is read as ℕ → (ℕ → ℕ).
 -/
 def add (m n : ℕ) : ℕ := m + n
-
+-- add : ℕ → (ℕ → ℕ)
+--      3 ↦ (3 + _) : 4 ↦ 3 + 4
+--
 #check add
 #check add 3
 #eval add 3 4
@@ -67,6 +71,8 @@ So `add 3 4` means `(add 3) 4`.
 Parentheses group an expression. A comma makes a pair.
 -/
 
+--def add' : ℕ × ℕ → ℕ := fun ⟨x,y⟩ => x + y
+
 
 
 /-
@@ -78,7 +84,10 @@ Then compare its value at 3 + 1 with its value at 3, plus 1.
 -/
 
 -- Write the definition and evaluations here (F1).
+def squarePlusOne (n : ℕ) : ℕ := n ^ 2 + 1
 
+#eval squarePlusOne (3 + 1)
+#eval squarePlusOne 3 + 1
 
 /-
 F2. Two inputs and a partial application. Use `fun`.
@@ -91,7 +100,15 @@ Evaluate `atTwo` at 4.
 -/
 
 -- Write the definitions and evaluations here (F2).
+def weightedSum : ℕ → ℕ → ℕ := fun a b => a ^ 2 + 2 * b
+#eval weightedSum 2 3
+#eval weightedSum 3 2
 
+def atTwo := fun b => weightedSum 2 b
+-- also weightedSum 2
+
+#check atTwo
+#eval atTwo 4
 
 /-!
 # 1. `intro` and `exact`
@@ -111,6 +128,7 @@ A proof of P → Q takes a proof of P and returns a proof of Q.
 We give h to hpq by writing `hpq h`.
 -/
 example {P Q : Prop} (h : P) (hpq : P → Q) : Q := by
+  --#check hpq h
   exact hpq h
 
 /-
@@ -125,6 +143,7 @@ To prove an implication, assume its premise.
 -/
 example {P Q R : Prop} (hpq : P → Q) (hqr : Q → R) : P → R := by
   intro h
+  --#check hpq h
   exact hqr (hpq h)
 
 /-
@@ -146,7 +165,13 @@ example (f : ℝ → ℝ)
     (hf : ∀ t : ℝ, 0 ≤ t → 0 ≤ f t)   -- hf : (t : ℝ) → (0 ≤ t) → (0 ≤ f t)
     (hsq : ∀ t : ℝ, 0 ≤ t * t) :      -- hsq : (t : ℝ) → (0 ≤ t * t)
     ∀ x : ℝ, 0 ≤ f (x * x) := by      -- goal : (x : ℝ) → (0 ≤ f (x * x))
-  sorry
+  intro x
+  --#check hf (x * x) (hsq x)
+  exact hf (x * x) (hsq x)
+  -- hf : (t : ℝ) → (0 ≤ t) → (0 ≤ f t)
+  --       x * x ↦ a proof that 0 ≤ x * x ↦ proof of 0 ≤ f (x * x)
+
+
 
 /- `intro x hx` introduces x and then the assumption hx in one line. -/
 
@@ -158,19 +183,22 @@ example (f : ℝ → ℝ)
 /- Exercise 1. Chain three implications, using `intro` and `exact`. -/
 example {P Q R S : Prop}
     (hpq : P → Q) (hqr : Q → R) (hrs : R → S) : P → S := by
-  sorry
+  intro hp
+  exact hrs (hqr (hpq hp))
 
 
 /- Exercise 2. Supply the two assumptions in the order expected by h. -/
 example {P Q R : Prop} (h : P → Q → R) : Q → P → R := by
-  sorry
+  intro hq hp
+  exact h hp hq
 
 
 /- Exercise 3. Use a rule with two numerical inputs and two proof inputs. -/
 example (F : ℝ → ℝ → ℝ)
     (hF : ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ F a b) :
     ∀ x : ℝ, 0 ≤ x → 0 ≤ F x x := by
-  sorry
+  intro x hx
+  exact hF x x hx hx
 
 
 /- Exercise 4. Apply a function preserving nonnegativity twice. -/
