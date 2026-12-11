@@ -357,10 +357,18 @@ example (f : ℝ → ℝ) (h : ¬ ∀ x : ℝ, f x ≤ 0) : ∃ x : ℝ, 0 < f x
   push Not at h
   exact h
 
-/- Add `+distrib` to turn the negation of a conjunction into a disjunction. -/
+/- For a negated conjunction, use `by_cases` and build the contradiction directly. -/
 example (S T : Set ℝ) (x : ℝ) (h : ¬ (x ∈ S ∧ x ∈ T)) : x ∉ S ∨ x ∉ T := by
-  push +distrib Not at h
-  exact h
+  classical
+  by_cases hs : x ∈ S
+  · right
+    intro ht
+    apply h
+    constructor
+    · exact hs
+    · exact ht
+  · left
+    exact hs
 
 /-
 `contrapose` changes P → Q into ¬ Q → ¬ P; `contrapose!` also simplifies negations.
