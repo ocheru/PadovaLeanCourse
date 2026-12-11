@@ -1,11 +1,13 @@
 module
 
-import Mathlib.Basic.Real.Basic
-import Mathlib.Algebra.Order.Group.Abs
-import Mathlib.Data.Set.Image
-import Mathlib.Tactic.Linarith.Frontend
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring.RingNF
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Order.Group.Abs
+public import Mathlib.Data.Set.Image
+public import Mathlib.Tactic.Linarith.Frontend
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring.RingNF
+
+public section
 
 open Function
 

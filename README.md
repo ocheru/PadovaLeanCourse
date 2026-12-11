@@ -20,6 +20,18 @@ The eleven exercises cover injective and surjective functions, bounded functions
 limits of sequences, and images and preimages of sets. The limit exercises use
 the ε–N definition directly, including the sum rule and changing finitely many terms.
 
+## Lecture 4 — Disjunctions, negation, and proofs by cases
+
+We begin by combining named theorems with `have`, introduce Mathlib theorems,
+then search in Loogle, LeanSearch, Moogle, and LeanExplore using the sum rule
+for sequence limits from Lecture 3. Search commands are followed by worked
+examples of `left`,
+`right`, `rcases`, `exfalso`, `contradiction`, `by_cases`, `by_contra`, `push Not`
+(formerly `push_neg`), and `contrapose!`.
+The named exercises reuse earlier results and include three theorem-search checkpoints.
+
+- [Exercises](Lecture4/Lecture4.lean) — 15 main exercises and 15 bonuses.
+
 ## Working with the Lean files
 
 Follow the [Lean community setup guide](https://leanprover-community.github.io/get_started.html)

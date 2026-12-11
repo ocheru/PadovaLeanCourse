@@ -1,6 +1,6 @@
 module
 
-import Mathlib.Basic.Real.Basic
+public import Mathlib.Basic.Real.Basic
 
 public section
 set_option linter.unusedTactic false

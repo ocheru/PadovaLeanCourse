@@ -1,8 +1,8 @@
 module
 
 public import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Set.Image
-import Mathlib.Tactic.Use
+public import Mathlib.Data.Set.Image
+public import Mathlib.Tactic.Use
 
 public section
 set_option linter.unusedTactic false
